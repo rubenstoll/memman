@@ -1,0 +1,123 @@
+openapi: 3.1.0
+info:
+  title: Member API Specification for member management
+  description: |-
+    A simple member API that allows two operations:
+    - get members
+    - add member
+  version: 1.0-SNAPSHOT
+servers:
+  - url: http://localhost:8080
+#  - url: https://testenvironment.org/api/v1
+paths:
+  /members:
+    get:
+      summary: List all members
+      operationId: listMembers
+      tags:
+        - members
+      parameters:
+        - name: limit
+          in: query
+          description: Maximum number of members to return
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: A list of members
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Members'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      summary: Create a member
+      operationId: createMember
+      tags:
+        - members
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Member'
+      responses:
+        '201':
+          description: Member created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        default:
+          $ref: '#/components/responses/Error'
+  /members/{memberId}:
+    get:
+      summary: Info for a specific member
+      operationId: showMemberById
+      tags:
+        - members
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          description: The id of the member to retrieve
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Expected response to a valid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '404':
+          description: Member not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  responses:
+    Error:
+      description: Unexpected error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Member:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        tag:
+          type: string
+    Members:
+      type: array
+      items:
+        $ref: '#/components/schemas/Member'
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
